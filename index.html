@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel ESP32 Cloud</title>
+    <style>
+        body { background: #121212; color: white; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        #monitor { width: 80%; max-width: 500px; height: 300px; border: 2px solid #00ff88; background: #1e1e1e; padding: 15px; overflow-y: auto; border-radius: 10px; margin-bottom: 20px; font-family: monospace; }
+        input { padding: 10px; width: 60%; border-radius: 5px; border: none; }
+        button { padding: 10px 20px; background: #00ff88; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .msg { margin-bottom: 8px; border-bottom: 1px solid #333; padding-bottom: 4px; }
+    </style>
+</head>
+<body>
+    <h1>📟 PANEL DE CONTROL</h1>
+    <div id="monitor"></div>
+    <div style="display: flex; gap: 10px; width: 80%; max-width: 500px;">
+        <input type="text" id="input" placeholder="Escribe algo...">
+        <button onclick="enviar()">ENVIAR</button>
+    </div>
+
+    <script>
+        // DETECCIÓN AUTOMÁTICA DE URL (Para que funcione en Render y iPad)
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const socket = new WebSocket(`${protocol}//${window.location.host}`);
+
+        const monitor = document.getElementById('monitor');
+
+        socket.onmessage = (event) => {
+            const div = document.createElement('div');
+            div.className = 'msg';
+            div.textContent = "> " + event.data;
+            monitor.appendChild(div);
+            monitor.scrollTop = monitor.scrollHeight;
+        };
+
+        function enviar() {
+            const input = document.getElementById('input');
+            if (input.value) {
+                socket.send(input.value);
+                input.value = '';
+            }
+        }
+
+        socket.onopen = () => console.log("Conectado al servidor de la nube");
+    </script>
+</body>
+</html>
